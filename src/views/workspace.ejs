@@ -1,0 +1,42 @@
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+
+<h1 class="page-title">Backup &amp; Restore</h1>
+<p class="page-sub">Export your workspace to a portable blob, or restore from one.</p>
+
+<div class="grid cols-2">
+  <div class="card">
+    <div class="head"><h3>Export workspace</h3></div>
+    <div class="body">
+      <p class="muted" style="margin-top:0">Generates a base64 blob containing your projects, issues, and memberships. You can re-import this file later or on another instance.</p>
+      <button class="btn" onclick="doExport()">Generate export</button>
+      <pre id="export-out" class="code" style="margin-top:14px;min-height:60px;white-space:pre-wrap;word-break:break-all"></pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="head"><h3>Restore from blob</h3></div>
+    <div class="body">
+      <p class="muted" style="margin-top:0">Paste an export blob to restore.</p>
+      <label>Blob (base64)</label>
+      <textarea id="blob-in" rows="8" placeholder="paste base64 here…"></textarea>
+      <div style="margin-top:10px"><button class="btn sm" onclick="doImport()">Restore</button></div>
+      <pre id="import-out" class="code" style="margin-top:12px;min-height:40px"></pre>
+    </div>
+  </div>
+</div>
+
+<script>
+async function doExport(){
+  const r = await DB.api('GET', '/api/workspace/export');
+  document.getElementById('export-out').textContent = (r.data && r.data.blob) || JSON.stringify(r.data);
+}
+async function doImport(){
+  const blob = document.getElementById('blob-in').value.trim();
+  const r = await DB.api('POST', '/api/workspace/import', { blob });
+  document.getElementById('import-out').textContent = JSON.stringify(r.data, null, 2);
+  if (r.ok) DB.toast('Restored.', 'ok');
+}
+</script>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,15 @@
+Quarterly review
+================
+
+Project: <%= project ? project.name : '—' %>
+Author : <%= user.fullName %>
+Date   : <%= now.slice(0,10) %>
+
+Themes:
+- TODO
+
+Risks:
+- TODO
+
+Asks:
+- TODO

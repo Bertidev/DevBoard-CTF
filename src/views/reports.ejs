@@ -1,0 +1,52 @@
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+
+<h1 class="page-title">Reports</h1>
+<p class="page-sub">Compose status reports from project data. Variables: <span class="mono">{{ user.fullName }}</span>, <span class="mono">{{ project.name }}</span>, <span class="mono">{{ issues.length }}</span>.</p>
+
+<div class="card">
+  <div class="head"><h3>Custom template</h3></div>
+  <div class="body">
+    <div style="display:flex;gap:10px;align-items:flex-end;margin-bottom:10px">
+      <div style="flex:1">
+        <label>Project</label>
+        <select id="pid">
+          <option value="">(workspace-wide)</option>
+          <% projects.forEach(function(p){ %>
+            <option value="<%= p.id %>"><%= p.key %> — <%= p.name %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div>
+        <label>Load preset</label>
+        <select id="preset" onchange="loadPreset()">
+          <option value="">— choose —</option>
+          <option value="weekly">Weekly</option>
+          <option value="monthly">Monthly</option>
+          <option value="quarterly">Quarterly</option>
+        </select>
+      </div>
+    </div>
+    <label>Template</label>
+    <textarea id="tpl" rows="10" placeholder="Hi team, this week on {{ project.name }} we ..."></textarea>
+    <div style="margin-top:10px"><button class="btn sm" onclick="preview()">Preview</button></div>
+    <pre id="out" class="code" style="margin-top:12px;min-height:60px"></pre>
+  </div>
+</div>
+
+<script>
+async function preview(){
+  const template = document.getElementById('tpl').value;
+  const projectId = document.getElementById('pid').value || null;
+  const r = await DB.api('POST', '/api/reports/preview', { template, projectId });
+  document.getElementById('out').textContent = (r.data && (r.data.rendered || r.data.message)) || JSON.stringify(r.data);
+}
+async function loadPreset(){
+  const name = document.getElementById('preset').value;
+  if (!name) return;
+  const r = await fetch('/api/reports/template?name=' + encodeURIComponent(name));
+  document.getElementById('tpl').value = await r.text();
+}
+</script>
+
+<%- include('partials/footer') %>

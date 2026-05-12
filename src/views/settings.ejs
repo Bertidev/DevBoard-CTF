@@ -1,0 +1,80 @@
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+
+<h1 class="page-title">Settings</h1>
+<p class="page-sub">Profile, preferences, and account details.</p>
+
+<div class="grid cols-2">
+  <div class="card">
+    <div class="head"><h3>Profile</h3></div>
+    <div class="body">
+      <label>Full name</label>
+      <input id="p-name" type="text" value="<%= me.fullName || '' %>" />
+      <label style="margin-top:10px">Email</label>
+      <input id="p-email" type="email" value="<%= me.email || '' %>" />
+      <label style="margin-top:10px">Bio</label>
+      <textarea id="p-bio" rows="4"><%= me.bio || '' %></textarea>
+      <label style="margin-top:10px">Avatar color</label>
+      <input id="p-color" type="text" value="<%= me.avatarColor %>" />
+      <div style="margin-top:12px"><button class="btn sm" onclick="saveProfile()">Save profile</button></div>
+      <pre id="p-out" class="code" style="margin-top:12px;min-height:30px"></pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="head"><h3>Preferences</h3></div>
+    <div class="body">
+      <p class="muted" style="margin-top:0">Edit raw preferences JSON. Saved values are deep-merged with your existing preferences.</p>
+      <label>Preferences JSON</label>
+      <textarea id="prefs-in" rows="8"><%- JSON.stringify(me.settings || {}, null, 2) %></textarea>
+      <div style="margin-top:10px"><button class="btn sm" onclick="savePrefs()">Save preferences</button></div>
+      <pre id="prefs-out" class="code" style="margin-top:12px;min-height:30px"></pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="head"><h3>Account</h3></div>
+    <div class="body">
+      <dl class="kv">
+        <dt>Username</dt><dd class="mono"><%= me.username %></dd>
+        <dt>Role</dt><dd><%= me.role %></dd>
+        <dt>Account tier</dt><dd><%= me.accountTier %></dd>
+        <dt>User ID</dt><dd class="mono"><%= me.id %></dd>
+      </dl>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="head"><h3>Backup &amp; restore</h3></div>
+    <div class="body">
+      <p class="muted" style="margin-top:0">Export your workspace to a portable blob you can restore later.</p>
+      <a class="btn sm" href="/workspace">Open Backup &amp; Restore</a>
+    </div>
+  </div>
+</div>
+
+<script>
+async function saveProfile(){
+  const body = {
+    profile: {
+      fullName: document.getElementById('p-name').value,
+      email: document.getElementById('p-email').value,
+      bio: document.getElementById('p-bio').value,
+      avatarColor: document.getElementById('p-color').value,
+    }
+  };
+  const r = await DB.api('PATCH', '/api/user/profile', body);
+  document.getElementById('p-out').textContent = JSON.stringify(r.data, null, 2);
+  if (r.ok) DB.toast('Profile saved.', 'ok');
+}
+async function savePrefs(){
+  let body;
+  try { body = JSON.parse(document.getElementById('prefs-in').value); }
+  catch (e) { return DB.toast('Invalid JSON.', 'err'); }
+  const r = await DB.api('POST', '/api/user/settings', body);
+  document.getElementById('prefs-out').textContent = JSON.stringify(r.data, null, 2);
+  if (r.ok) DB.toast('Preferences saved.', 'ok');
+}
+</script>
+
+<%- include('partials/footer') %>

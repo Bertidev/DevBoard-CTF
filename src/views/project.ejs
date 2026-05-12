@@ -1,0 +1,42 @@
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+
+<div style="display:flex;align-items:center;gap:12px;margin-bottom:6px">
+  <div class="dot" style="background:<%= project.color %>;width:14px;height:14px"></div>
+  <h1 class="page-title" style="margin:0"><%= project.name %></h1>
+  <span class="badge"><%= project.key %></span>
+  <span class="badge"><%= project.visibility %></span>
+  <span class="badge <%= project.status==='active'?'open':'closed' %>"><%= project.status %></span>
+</div>
+<p class="page-sub"><%= project.description %></p>
+
+<div class="tabs">
+  <a class="active" href="/projects/<%= project.id %>">Issues</a>
+  <a href="/projects/<%= project.id %>/settings">Settings</a>
+</div>
+
+<div class="card">
+  <div class="head">
+    <h3><%= issues.length %> issues</h3>
+    <div class="muted">Owner: <%= owner ? owner.fullName : '—' %></div>
+  </div>
+  <div class="body" style="padding:0">
+    <table>
+      <thead><tr><th style="width:90px">Ref</th><th>Title</th><th>Type</th><th>Priority</th><th>Status</th><th>Updated</th></tr></thead>
+      <tbody>
+        <% issues.forEach(function(i){ %>
+          <tr>
+            <td class="mono muted"><%= project.key %>-<%= i.id %></td>
+            <td><a href="/projects/<%= project.id %>/issues/<%= i.id %>"><%= i.title %></a></td>
+            <td><span class="badge <%= i.type %>"><%= i.type %></span></td>
+            <td><span class="badge <%= i.priority === 'high' ? 'high' : (i.priority === 'low' ? 'low' : 'med') %>"><%= i.priority %></span></td>
+            <td><span class="badge <%= i.status==='in_progress'?'inprog':(i.status==='closed'?'closed':'open') %>"><%= i.status %></span></td>
+            <td class="mono muted"><%= i.updatedAt.toISOString().replace('T',' ').slice(0,16) %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

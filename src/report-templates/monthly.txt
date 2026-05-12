@@ -1,0 +1,10 @@
+Monthly summary
+===============
+
+<%= project ? project.name : 'Workspace' %> — <%= now.slice(0,10) %>
+
+Issue throughput:
+- Opened this month: <%= issues.length %>
+- Closed this month: <%= issues.filter(function(i){return i.status==='closed'}).length %>
+
+Highlights: TBD.

@@ -1,0 +1,51 @@
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+
+<h1 class="page-title">Admin</h1>
+<p class="page-sub">Audit log and workspace administration.</p>
+
+<div class="card" style="margin-bottom:18px">
+  <div class="head">
+    <h3>Audit log</h3>
+    <a class="btn sec sm" href="/api/admin/audit/export">Export CSV</a>
+  </div>
+  <div class="body" style="padding:0">
+    <table>
+      <thead><tr><th>When</th><th>Actor</th><th>Category</th><th>Action</th><th>Target</th><th>IP</th></tr></thead>
+      <tbody>
+        <% logs.forEach(function(l){ %>
+          <tr>
+            <td class="mono muted"><%= l.createdAt.toISOString().replace('T',' ').slice(0,19) %></td>
+            <td><%= l.actor %></td>
+            <td><span class="badge"><%= l.category %></span></td>
+            <td class="mono"><%= l.action %></td>
+            <td class="mono"><%= l.target %></td>
+            <td class="mono muted"><%= l.ip || '—' %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <div class="head"><h3>Users</h3></div>
+  <div class="body" style="padding:0">
+    <table>
+      <thead><tr><th>Username</th><th>Name</th><th>Email</th><th>Role</th><th>Tier</th></tr></thead>
+      <tbody>
+        <% users.forEach(function(u){ %>
+          <tr>
+            <td class="mono"><%= u.username %></td>
+            <td><%= u.fullName %></td>
+            <td class="muted"><%= u.email %></td>
+            <td><%= u.role %></td>
+            <td><%= u.accountTier %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

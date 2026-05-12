@@ -1,0 +1,39 @@
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo"></div>
+      <div class="name">DevBoard</div>
+      <div class="tag">v1.0</div>
+    </div>
+    <nav class="nav">
+      <a href="/" class="<%= path === '/' ? 'active' : '' %>">Dashboard</a>
+      <a href="/search" class="<%= path && path.startsWith('/search') ? 'active' : '' %>">Search</a>
+      <a href="/reports" class="<%= path && path.startsWith('/reports') ? 'active' : '' %>">Reports</a>
+
+      <div class="group">Projects</div>
+      <% (typeof projects !== 'undefined' ? projects : []).forEach(function(p){ %>
+        <a href="/projects/<%= p.id %>"><span class="dot" style="background:<%= p.color %>"></span><%= p.name %></a>
+      <% }) %>
+
+      <div class="group">Workspace</div>
+      <a href="/settings" class="<%= path && path.startsWith('/settings') ? 'active' : '' %>">Settings</a>
+      <a href="/workspace" class="<%= path && path.startsWith('/workspace') ? 'active' : '' %>">Backup &amp; Restore</a>
+      <% if (user && user.role === 'admin') { %>
+        <a href="/admin" class="<%= path && path.startsWith('/admin') ? 'active' : '' %>">Admin</a>
+      <% } %>
+    </nav>
+  </aside>
+  <section class="main">
+    <header class="topbar">
+      <div class="crumb"><%= typeof crumb !== 'undefined' ? crumb : '' %></div>
+      <div class="who">
+        <% if (user) { %>
+          <span class="muted"><%= user.fullName || user.username %></span>
+          <span class="avatar" style="background:<%= user.avatarColor %>"><%= (user.username[0]||'?').toUpperCase() %></span>
+          <form method="POST" action="/logout" style="margin:0"><button class="btn-ghost" type="submit">Sign out</button></form>
+        <% } else { %>
+          <a class="btn-ghost" href="/login">Sign in</a>
+        <% } %>
+      </div>
+    </header>
+    <div class="content">

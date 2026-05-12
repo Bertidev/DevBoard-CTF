@@ -1,0 +1,75 @@
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+
+<h1 class="page-title">Search</h1>
+<p class="page-sub">Search across projects and issues.</p>
+
+<div class="card" style="margin-bottom:18px">
+  <div class="body">
+    <div style="display:flex;gap:10px">
+      <input id="q" type="search" placeholder="Search projects, issues, descriptions…" autofocus />
+      <button class="btn" onclick="run()">Search</button>
+    </div>
+    <div id="results" style="margin-top:18px"></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="head">
+    <h3>Advanced project search</h3>
+    <span class="badge">enterprise</span>
+  </div>
+  <div class="body">
+    <p class="muted" style="margin-top:0">Filter projects by owner, status and label, with custom sort. Available on enterprise plans.</p>
+    <div class="grid cols-4" style="gap:10px">
+      <div><label>Owner</label><input id="adv-owner" type="text" placeholder="admin" /></div>
+      <div><label>Status</label><input id="adv-status" type="text" placeholder="active" /></div>
+      <div><label>Label</label><input id="adv-label" type="text" placeholder="infra" /></div>
+      <div>
+        <label>Sort by</label>
+        <select id="adv-sort">
+          <option value="updatedAt">Updated</option>
+          <option value="createdAt">Created</option>
+          <option value="name">Name</option>
+          <option value="status">Status</option>
+        </select>
+      </div>
+    </div>
+    <div style="margin-top:10px;display:flex;gap:8px">
+      <button class="btn sm" onclick="advanced()">Run advanced search</button>
+      <span class="muted" id="adv-status-msg"></span>
+    </div>
+    <pre id="adv-out" class="code" style="margin-top:12px;min-height:40px"></pre>
+  </div>
+</div>
+
+<script>
+async function run(){
+  const q = document.getElementById('q').value.trim();
+  if (!q) return;
+  const r = await DB.api('GET', '/api/search?q=' + encodeURIComponent(q));
+  const out = document.getElementById('results');
+  if (!r.ok){ out.innerHTML = '<div class="muted">No results.</div>'; return; }
+  const ps = (r.data.projects || []).map(function(p){ return '<div>· <a href="/projects/' + p.id + '">' + p.key + ' — ' + p.name + '</a> <span class="muted">' + (p.description||'') + '</span></div>'; }).join('');
+  const is = (r.data.issues || []).map(function(i){ return '<div>· <a href="/projects/' + i.projectId + '/issues/' + i.id + '">issue ' + i.id + ' — ' + i.title + '</a></div>'; }).join('');
+  out.innerHTML =
+    '<h3 style="margin:6px 0">Projects</h3>' + (ps || '<div class="muted">No projects matched.</div>') +
+    '<h3 style="margin:14px 0 6px">Issues</h3>' + (is || '<div class="muted">No issues matched.</div>');
+}
+document.getElementById('q').addEventListener('keydown', function(e){ if(e.key==='Enter') run(); });
+
+async function advanced(){
+  const params = new URLSearchParams();
+  ['owner','status','label','sort'].forEach(function(k){
+    const v = document.getElementById('adv-' + k).value.trim();
+    if (v) params.set(k === 'sort' ? 'sortBy' : k, v);
+  });
+  const t0 = performance.now();
+  const r = await DB.api('GET', '/api/projects/advanced-search?' + params.toString());
+  const ms = Math.round(performance.now() - t0);
+  document.getElementById('adv-status-msg').textContent = r.status + ' · ' + ms + 'ms';
+  document.getElementById('adv-out').textContent = JSON.stringify(r.data, null, 2);
+}
+</script>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,11 @@
+Weekly status report
+====================
+
+Hi team,
+
+This week on <%= project ? project.name : 'the project' %>:
+- Open issues: <%= issues.filter(function(i){return i.status==='open'}).length %>
+- In progress: <%= issues.filter(function(i){return i.status==='in_progress'}).length %>
+- Closed: <%= issues.filter(function(i){return i.status==='closed'}).length %>
+
+Prepared by <%= user.fullName %>

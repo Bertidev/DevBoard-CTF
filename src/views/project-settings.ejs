@@ -1,0 +1,114 @@
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+
+<div style="display:flex;align-items:center;gap:12px;margin-bottom:6px">
+  <div class="dot" style="background:<%= project.color %>;width:14px;height:14px"></div>
+  <h1 class="page-title" style="margin:0"><%= project.name %></h1>
+  <span class="badge"><%= project.key %></span>
+</div>
+<p class="page-sub">Project settings · diagnostics · attachments</p>
+
+<div class="tabs">
+  <a href="/projects/<%= project.id %>">Issues</a>
+  <a class="active" href="/projects/<%= project.id %>/settings">Settings</a>
+</div>
+
+<div class="grid cols-2">
+
+  <div class="card">
+    <div class="head"><h3>General</h3></div>
+    <div class="body">
+      <dl class="kv">
+        <dt>Key</dt><dd class="mono"><%= project.key %></dd>
+        <dt>Visibility</dt><dd><%= project.visibility %></dd>
+        <dt>Status</dt><dd><%= project.status %></dd>
+        <dt>Owner</dt><dd><%= owner ? owner.fullName + ' (' + owner.username + ')' : '—' %></dd>
+        <dt>Webhook URL</dt><dd class="mono muted"><%= project.webhookUrl || '—' %></dd>
+        <dt>Project ID</dt><dd class="mono"><%= project.id %></dd>
+      </dl>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="head"><h3>Webhook diagnostics</h3></div>
+    <div class="body">
+      <p class="muted" style="margin-top:0">Verify that this project's webhook target is reachable from the runner.</p>
+      <label>Host or IP</label>
+      <input id="ping-host" type="text" placeholder="hooks.devboard.internal" />
+      <div style="margin-top:10px;display:flex;gap:8px">
+        <button class="btn sm" onclick="runPing()">Run ping</button>
+        <button class="btn sec sm" onclick="document.getElementById('ping-out').textContent=''">Clear</button>
+      </div>
+      <pre id="ping-out" class="code" style="margin-top:12px;min-height:60px"></pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="head"><h3>Attachments</h3></div>
+    <div class="body">
+      <p class="muted" style="margin-top:0">Files attached to this project. Use the download link to retrieve.</p>
+      <div id="att-list" class="mono" style="font-size:12px">loading…</div>
+      <div style="margin-top:10px;display:flex;gap:8px;align-items:flex-end">
+        <div style="flex:1">
+          <label>Manual download</label>
+          <input id="att-name" type="text" placeholder="README.txt" />
+        </div>
+        <button class="btn sm" onclick="downloadAttachment()">Download</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="head"><h3>Import from XML</h3></div>
+    <div class="body">
+      <p class="muted" style="margin-top:0">Import a project exported from Jira, Trello, or another tracker. We accept their XML export format.</p>
+      <label>XML payload</label>
+      <textarea id="xml-in" rows="8" placeholder="&lt;project&gt;&lt;name&gt;…&lt;/name&gt;&lt;/project&gt;"></textarea>
+      <div style="margin-top:10px"><button class="btn sm" onclick="importXml()">Import</button></div>
+      <pre id="xml-out" class="code" style="margin-top:12px;min-height:40px"></pre>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const PROJECT_ID = <%= project.id %>;
+
+async function runPing(){
+  const host = document.getElementById('ping-host').value.trim();
+  const out = document.getElementById('ping-out');
+  out.textContent = 'running…';
+  const r = await DB.api('POST', '/api/projects/' + PROJECT_ID + '/diagnostics/ping', { host });
+  out.textContent = (r.data && r.data.output) ? r.data.output : JSON.stringify(r.data, null, 2);
+}
+
+async function loadAttachments(){
+  const r = await DB.api('GET', '/api/projects/' + PROJECT_ID + '/attachments/list');
+  const host = document.getElementById('att-list');
+  if (!r.ok || !r.data.files || r.data.files.length === 0){ host.textContent = '(none)'; return; }
+  host.innerHTML = r.data.files.map(function(f){
+    return '<div>· <a href="/api/projects/attachments?projectId=' + PROJECT_ID + '&file=' + encodeURIComponent(f) + '">' + f + '</a></div>';
+  }).join('');
+}
+async function downloadAttachment(){
+  const f = document.getElementById('att-name').value.trim();
+  if (!f) return;
+  window.location = '/api/projects/attachments?projectId=' + PROJECT_ID + '&file=' + encodeURIComponent(f);
+}
+
+async function importXml(){
+  const xml = document.getElementById('xml-in').value;
+  const r = await fetch('/api/projects/import', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/xml' },
+    body: xml,
+  });
+  const data = await r.json().catch(function(){return null});
+  document.getElementById('xml-out').textContent = JSON.stringify(data, null, 2);
+  if (r.ok) DB.toast('Imported.', 'ok');
+}
+
+loadAttachments();
+</script>
+
+<%- include('partials/footer') %>

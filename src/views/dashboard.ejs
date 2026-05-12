@@ -1,0 +1,79 @@
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+
+<h1 class="page-title">Welcome back, <%= user.fullName.split(' ')[0] %>.</h1>
+<p class="page-sub">Snapshot of your workspace.</p>
+
+<div class="grid cols-4" style="margin-bottom:18px">
+  <div class="card"><div class="body"><div class="muted">Projects</div><div style="font-size:22px;font-weight:600"><%= counts.projects %></div></div></div>
+  <div class="card"><div class="body"><div class="muted">Open issues</div><div style="font-size:22px;font-weight:600"><%= counts.openIssues %></div></div></div>
+  <div class="card"><div class="body"><div class="muted">In progress</div><div style="font-size:22px;font-weight:600"><%= counts.inProgress %></div></div></div>
+  <div class="card"><div class="body"><div class="muted">Closed</div><div style="font-size:22px;font-weight:600"><%= counts.closed %></div></div></div>
+</div>
+
+<div class="grid cols-2">
+  <div class="card">
+    <div class="head"><h3>Assigned to you</h3><a class="muted" href="/search?assignee=me">All</a></div>
+    <div class="body" style="padding:0">
+      <table>
+        <thead><tr><th>Title</th><th>Project</th><th>Priority</th><th>Status</th></tr></thead>
+        <tbody>
+          <% if (myIssues.length === 0) { %>
+            <tr><td colspan="4" class="muted" style="padding:18px;text-align:center">Nothing assigned. Nice.</td></tr>
+          <% } %>
+          <% myIssues.forEach(function(i){
+               var pj = projects.find(function(p){return p.id===i.projectId}) || {key:'?',name:'?'}; %>
+            <tr>
+              <td><a href="/projects/<%= i.projectId %>/issues/<%= i.id %>"><%= pj.key %>-<%= i.id %> · <%= i.title %></a></td>
+              <td><%= pj.name %></td>
+              <td><span class="badge <%= i.priority === 'high' ? 'high' : (i.priority === 'low' ? 'low' : 'med') %>"><%= i.priority %></span></td>
+              <td><span class="badge <%= i.status==='in_progress'?'inprog':(i.status==='closed'?'closed':'open') %>"><%= i.status %></span></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="head"><h3>Recent activity</h3><a class="muted" href="/admin">Audit log</a></div>
+    <div class="body" style="padding:0">
+      <table>
+        <thead><tr><th>When</th><th>Actor</th><th>Action</th><th>Target</th></tr></thead>
+        <tbody>
+          <% recentAudit.forEach(function(a){ %>
+            <tr>
+              <td class="mono muted"><%= a.createdAt.toISOString().replace('T',' ').slice(0,16) %></td>
+              <td><%= a.actor %></td>
+              <td><%= a.action %></td>
+              <td class="mono"><%= a.target %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:18px">
+  <div class="head"><h3>Recently updated issues</h3></div>
+  <div class="body" style="padding:0">
+    <table>
+      <thead><tr><th>Issue</th><th>Type</th><th>Priority</th><th>Status</th><th>Updated</th></tr></thead>
+      <tbody>
+        <% recentIssues.forEach(function(i){
+             var pj = projects.find(function(p){return p.id===i.projectId}) || {key:'?'}; %>
+          <tr>
+            <td><a href="/projects/<%= i.projectId %>/issues/<%= i.id %>"><%= pj.key %>-<%= i.id %> · <%= i.title %></a></td>
+            <td><span class="badge <%= i.type %>"><%= i.type %></span></td>
+            <td><span class="badge <%= i.priority === 'high' ? 'high' : (i.priority === 'low' ? 'low' : 'med') %>"><%= i.priority %></span></td>
+            <td><span class="badge <%= i.status==='in_progress'?'inprog':(i.status==='closed'?'closed':'open') %>"><%= i.status %></span></td>
+            <td class="mono muted"><%= i.updatedAt.toISOString().replace('T',' ').slice(0,16) %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('partials/footer') %>
